@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BOLOS - Bayar Online Langsung Selesai</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00D09C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <style>
+        /* Force modern modal styles inline to bypass cache issues */
+        #payment-methods .modal-content {
+            background: radial-gradient(circle at top left, rgba(211, 47, 47, 0.35), transparent 55%), #1A0000 !important;
+            border-radius: 24px !important;
+            padding: 2rem 1.5rem !important;
+            max-width: 420px !important;
+            width: 90% !important;
+            border: 1px solid rgba(211, 47, 47, 0.6) !important;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7) !important;
+            color: #FFFFFF !important;
+        }
+        #payment-methods .modal-header h2 {
+            font-size: 1.4rem !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.02em !important;
+        }
+        #payment-methods .close-btn {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            color: #FFFFFF !important;
+            border-radius: 50% !important;
+            width: 36px !important;
+            height: 36px !important;
+        }
+        #payment-methods .close-btn:hover {
+            background: rgba(255, 255, 255, 0.18) !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+            transform: scale(1.06) !important;
+        }
+        #payment-methods .countdown-timer {
+            margin-bottom: 1.5rem !important;
+            padding: 1rem 1.25rem !important;
+            border-radius: 16px !important;
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.96), rgba(211, 47, 47, 0.92)) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.38) !important;
+            border: 1px solid rgba(211, 47, 47, 0.5) !important;
+            position: relative !important;
+            overflow: hidden !important;
+        }
+        #payment-methods .timer {
+            font-size: 2rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.06em !important;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
+        }
+        #payment-methods .method-card {
+            background: linear-gradient(145deg, rgba(26, 0, 0, 0.95), rgba(60, 0, 0, 0.9)) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            border-radius: 16px !important;
+            padding: 1.25rem 1rem !important;
+            color: #FFFFFF !important;
+            transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+        #payment-methods .method-card:hover {
+            transform: translateY(-4px) scale(1.02) !important;
+            border-color: rgba(211, 47, 47, 0.8) !important;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(211, 47, 47, 0.15) !important;
+        }
+        #payment-methods .method-icon {
+            font-size: 2rem !important;
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3)) !important;
+        }
+        #payment-methods .method-card span {
+            font-weight: 600 !important;
+            font-size: 0.87rem !important;
+            opacity: 0.95 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- SVG Definitions -->
+    <svg width="0" height="0">
+        <defs>
+            <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#DC143C;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#FF6B6B;stop-opacity:1" />
+            </linearGradient>
+            <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#DC143C;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#FF6B6B;stop-opacity:1" />
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <!-- Modern Notification System -->
+    <div id="notification-container" class="notification-container"></div>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="screen active">
+        <div class="splash-consistent">
+            <!-- Background with animated particles -->
+            <div class="splash-bg">
+                <div class="bg-pattern"></div>
+                <div class="floating-particles">
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                    <div class="particle"></div>
+                </div>
+                <div class="gradient-orb"></div>
+            </div>
+            
+            <!-- Content -->
+            <div class="splash-content">
+                <!-- Logo with modern animation -->
+                <div class="splash-logo">
+                    <div class="logo-container">
+                        <div class="logo-main">
+                            <div class="logo-icon">
+                                <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+                                    <circle cx="30" cy="30" r="28" stroke="url(#logoGradient)" stroke-width="2"/>
+                                    <path d="M20 30L25 35L40 20" stroke="url(#logoGradient)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <span class="logo-text">BOLOS</span>
+                            <div class="logo-badge">PRO</div>
+                        </div>
+                        <div class="logo-subtitle">Team Payment System</div>
+                    </div>
+                </div>
+                
+                <!-- Modern tagline with typing effect -->
+                <div class="splash-tagline">
+                    <h2 class="typing-text">Bayar UKT/SPP tanpa drama</h2>
+                    <p class="fade-in-text">Gak perlu ke keuangan lagi</p>
+                    <div class="team-indicator">
+                        <span>Powered by Team Finance</span>
+                        <div class="team-dots">
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Modern Loading -->
+                <div class="splash-loading">
+                    <div class="loading-container">
+                        <div class="loading-ring">
+                            <div class="ring-segment"></div>
+                            <div class="ring-segment"></div>
+                            <div class="ring-segment"></div>
+                        </div>
+                        <div class="loading-bar">
+                            <div class="loading-progress"></div>
+                        </div>
+                        <span class="loading-text">Initializing Team System...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen">
+        <div class="login-container-premium">
+            <!-- Login Form -->
+            <div class="login-form-premium">
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div class="form-group-premium">
+                        <label for="username" class="form-label-premium">
+                            <span class="label-icon">👤</span>
+                            Student ID / Email
+                        </label>
+                        <div class="input-wrapper-premium">
+                            <input type="text" id="username" placeholder="Enter your student ID or email" required>
+                            <div class="input-focus-line"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group-premium">
+                        <label for="password" class="form-label-premium">
+                            <span class="label-icon">🔒</span>
+                            Password
+                        </label>
+                        <div class="input-wrapper-premium">
+                            <input type="password" id="password" placeholder="Enter your password" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword()">
+                                <span class="toggle-icon">👁️</span>
+                            </button>
+                            <div class="input-focus-line"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-options-premium">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" id="remember">
+                            <span class="checkbox-custom"></span>
+                            <span class="checkbox-label">Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-password">Forgot password?</a>
+                    </div>
+                    
+                    <div class="login-actions-premium">
+                        <button type="submit" class="login-btn-premium">
+                            <span class="btn-content">
+                                <span class="btn-text">Sign In</span>
+                                <span class="btn-icon">→</span>
+                            </span>
+                            <div class="btn-shine"></div>
+                        </button>
+                        
+                        <div class="divider-premium">
+                            <span>or continue with</span>
+                        </div>
+                        
+                        <button type="button" class="face-id-btn-premium" onclick="startFaceID()">
+                            <div class="face-id-icon">
+                                <span class="face-icon">👤</span>
+                                <div class="face-scan-line"></div>
+                            </div>
+                            <span class="face-id-text">Face ID</span>
+                            <div class="face-id-badge">Biometric</div>
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Footer Links -->
+                <div class="login-footer-premium">
+                    <div class="footer-links">
+                        <a href="#" class="footer-link">Terms of Service</a>
+                        <span class="footer-separator">•</span>
+                        <a href="#" class="footer-link">Privacy Policy</a>
+                        <span class="footer-separator">•</span>
+                        <a href="#" class="footer-link">Help Center</a>
+                    </div>
+                    <div class="footer-version">
+                        Version 3.0.0 • 2025 BOLOS
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Home Dashboard -->
+    <div id="home-screen" class="screen">
+        <div class="dashboard-container">
+            <!-- Header -->
+            <header class="dashboard-header-premium">
+                <div class="header-top-premium">
+                    <button class="menu-btn-premium" aria-label="Menu" onclick="toggleMenu()">
+                        <span class="menu-line"></span>
+                        <span class="menu-line"></span>
+                        <span class="menu-line"></span>
+                    </button>
+                    <div class="header-title-premium">
+                        <h1>Dashboard</h1>
+                        <p>Welcome back, Ahmad!</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="notification-btn" onclick="toggleNotificationCenter()">
+                            <span class="notification-icon">�</span>
+                            <span class="notification-badge">3</span>
+                        </button>
+                        <div class="user-avatar-premium">
+                            <span>AR</span>
+                            <div class="avatar-glow"></div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Navigation Menu Overlay -->
+            <div id="nav-menu" class="nav-menu-premium">
+                <div class="nav-backdrop" onclick="closeMenu()"></div>
+                <div class="nav-panel-premium">
+                    <div class="nav-header-premium">
+                        <div class="nav-user-info-premium">
+                            <div class="nav-avatar-premium">AR</div>
+                            <div class="nav-user-details-premium">
+                                <h3>Ahmad Rizki</h3>
+                                <p>NIM: 2021001234</p>
+                                <span class="user-role">Student</span>
+                            </div>
+                        </div>
+                        <button class="nav-close-btn-premium" onclick="closeMenu()">✕</button>
+                    </div>
+                    
+                    <nav class="nav-items-premium">
+                        <a href="#" class="nav-item-premium active">
+                            <span class="nav-icon">🏠</span>
+                            <span>Dashboard</span>
+                            <span class="nav-active-indicator"></span>
+                        </a>
+                        <a href="#" class="nav-item-premium">
+                            <span class="nav-icon">�</span>
+                            <span>Payment</span>
+                        </a>
+                        <a href="#" class="nav-item-premium">
+                            <span class="nav-icon">📊</span>
+                            <span>History</span>
+                        </a>
+                        <a href="#" class="nav-item-premium">
+                            <span class="nav-icon">�</span>
+                            <span>Profile</span>
+                        </a>
+                        <a href="#" class="nav-item-premium">
+                            <span class="nav-icon">⚙️</span>
+                            <span>Settings</span>
+                        </a>
+                        <a href="#" class="nav-item-premium">
+                            <span class="nav-icon">🤖</span>
+                            <span>BUDI Assistant</span>
+                        </a>
+                    </nav>
+                    
+                    <div class="nav-footer-premium">
+                        <button class="nav-logout-btn-premium" onclick="logout()">
+                            <span class="nav-icon">�</span>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Content -->
+            <main class="dashboard-main-premium">
+                <!-- Hero Section -->
+                <section class="hero-section-clean">
+                    <div class="hero-container">
+                        <!-- Header Info -->
+                        <div class="hero-header-clean">
+                            <div class="academic-info">
+                                <span class="academic-year">2024/2025</span>
+                                <span class="academic-term">Odd Semester</span>
+                            </div>
+                            <div class="status-badge">
+                                <span class="status-dot"></span>
+                                <span class="status-text">Active</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Title and Description -->
+                        <div class="hero-content-clean">
+                            <h1 class="hero-title-clean">Financial Overview</h1>
+                            <p class="hero-description-clean">Manage your tuition payments and track your academic finances</p>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="hero-actions-clean">
+                            <button class="btn-primary-clean" onclick="showPaymentOptions()">
+                                <span class="btn-icon">💳</span>
+                                <span>Pay Now</span>
+                            </button>
+                            <button class="btn-secondary-clean" onclick="showDetailedStatement()">
+                                <span class="btn-icon">📊</span>
+                                <span>View Statement</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Stats Grid -->
+                        <div class="stats-grid-clean">
+                            <div class="stat-card-clean">
+                                <div class="stat-icon">💰</div>
+                                <div class="stat-info">
+                                    <span class="stat-value">Rp 8.7M</span>
+                                    <span class="stat-label">Current Semester</span>
+                                    <span class="stat-trend positive">+12%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card-clean">
+                                <div class="stat-icon">📈</div>
+                                <div class="stat-info">
+                                    <span class="stat-value">60%</span>
+                                    <span class="stat-label">Payment Progress</span>
+                                    <span class="stat-trend neutral">On Track</span>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card-clean urgent">
+                                <div class="stat-icon">⏰</div>
+                                <div class="stat-info">
+                                    <span class="stat-value">12</span>
+                                    <span class="stat-label">Days Left</span>
+                                    <span class="stat-trend urgent">Deadline</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Progress Section -->
+                        <div class="progress-section-clean">
+                            <div class="progress-modern">
+                                <div class="progress-bar-container">
+                                    <div class="progress-header">
+                                        <span class="progress-title">Payment Progress</span>
+                                        <span class="progress-percentage-text">60%</span>
+                                    </div>
+                                    <div class="progress-bar-track">
+                                        <div class="progress-bar-fill" style="width: 60%">
+                                            <div class="progress-shine"></div>
+                                        </div>
+                                    </div>
+                                    <div class="progress-details">
+                                        <span class="progress-paid">Rp 5.2M paid</span>
+                                        <span class="progress-total">of Rp 8.7M</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-milestones">
+                                    <div class="milestone-item completed">
+                                        <div class="milestone-dot"></div>
+                                        <span class="milestone-label">25%</span>
+                                    </div>
+                                    <div class="milestone-item completed">
+                                        <div class="milestone-dot"></div>
+                                        <span class="milestone-label">50%</span>
+                                    </div>
+                                    <div class="milestone-item current">
+                                        <div class="milestone-dot"></div>
+                                        <span class="milestone-label">75%</span>
+                                    </div>
+                                    <div class="milestone-item">
+                                        <div class="milestone-dot"></div>
+                                        <span class="milestone-label">100%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="progress-insights">
+                                <div class="insight-item">
+                                    <span class="insight-icon">🎯</span>
+                                    <div class="insight-content">
+                                        <span class="insight-title">Next Milestone</span>
+                                        <span class="insight-desc">75% in 8 days</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="insight-item">
+                                    <span class="insight-icon">💡</span>
+                                    <div class="insight-content">
+                                        <span class="insight-title">Savings Tip</span>
+                                        <span class="insight-desc">Save Rp 700K with dispensation</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quick Actions -->
+                <section class="quick-actions-premium">
+                    <h3>Quick Actions</h3>
+                    <div class="action-grid-premium">
+                        <button class="action-card-premium primary" onclick="showPaymentOptions()">
+                            <div class="action-icon-premium">
+                                <span>💳</span>
+                                <div class="icon-glow"></div>
+                            </div>
+                            <h4>Pay Now</h4>
+                            <p>Complete your payment</p>
+                            <div class="action-arrow">→</div>
+                        </button>
+                        
+                        <button class="action-card-premium secondary" onclick="showDispensationForm()">
+                            <div class="action-icon-premium">
+                                <span>📝</span>
+                                <div class="icon-glow"></div>
+                            </div>
+                            <h4>Installment</h4>
+                            <p>Apply for payment plan</p>
+                            <div class="action-arrow">→</div>
+                        </button>
+                        
+                        <button class="action-card-premium tertiary" onclick="showStatusTracker()">
+                            <div class="action-icon-premium">
+                                <span>📊</span>
+                                <div class="icon-glow"></div>
+                            </div>
+                            <h4>Track Status</h4>
+                            <p>View application progress</p>
+                            <div class="action-arrow">→</div>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Payment Details -->
+                <section class="payment-details-premium">
+                    <div class="section-header-premium">
+                        <h3>Payment Details</h3>
+                        <button class="view-all-btn">View All</button>
+                    </div>
+                    <div class="payment-cards-premium">
+                        <div class="payment-card-premium current">
+                            <div class="payment-header-premium">
+                                <div class="payment-info">
+                                    <h4>Odd Semester 2024/2025</h4>
+                                    <span class="payment-status pending">Pending</span>
+                                </div>
+                                <div class="payment-amount">
+                                    <span class="amount-label">Total</span>
+                                    <span class="amount-value">Rp 8.700.000</span>
+                                </div>
+                            </div>
+                            <div class="payment-progress-premium">
+                                <div class="progress-info">
+                                    <span>Paid: Rp 5.200.000</span>
+                                    <span>Remaining: Rp 3.500.000</span>
+                                </div>
+                                <div class="progress-bar-premium">
+                                    <div class="progress-fill-premium" style="width: 60%"></div>
+                                </div>
+                            </div>
+                            <div class="payment-actions">
+                                <button class="pay-btn-premium">Continue Payment</button>
+                                <button class="details-btn-premium">View Details</button>
+                            </div>
+                        </div>
+                        
+                        <div class="payment-card-premium completed">
+                            <div class="payment-header-premium">
+                                <div class="payment-info">
+                                    <h4>Even Semester 2023/2024</h4>
+                                    <span class="payment-status completed">Completed</span>
+                                </div>
+                                <div class="payment-amount">
+                                    <span class="amount-label">Total</span>
+                                    <span class="amount-value">Rp 8.500.000</span>
+                                </div>
+                            </div>
+                            <div class="payment-progress-premium">
+                                <div class="progress-info">
+                                    <span>Paid in full</span>
+                                    <span>Completed on: Jun 15, 2024</span>
+                                </div>
+                                <div class="progress-bar-premium">
+                                    <div class="progress-fill-premium completed" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recent Activity -->
+                <section class="recent-activity-premium">
+                    <div class="section-header-premium">
+                        <h3>Recent Activity</h3>
+                        <button class="view-all-btn">See All</button>
+                    </div>
+                    <div class="activity-timeline-premium">
+                        <div class="timeline-item-premium">
+                            <div class="timeline-marker-premium success"></div>
+                            <div class="timeline-content-premium">
+                                <div class="activity-header">
+                                    <h4>Payment Successful</h4>
+                                    <span class="activity-time">2 days ago</span>
+                                </div>
+                                <p>Payment of Rp 1.000.000 for Odd Semester 2024/2025</p>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item-premium">
+                            <div class="timeline-marker-premium processing"></div>
+                            <div class="timeline-content-premium">
+                                <div class="activity-header">
+                                    <h4>Installment Application</h4>
+                                    <span class="activity-time">5 days ago</span>
+                                </div>
+                                <p>Installment plan submitted for review</p>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item-premium">
+                            <div class="timeline-marker-premium info"></div>
+                            <div class="timeline-content-premium">
+                                <div class="activity-header">
+                                    <h4>Payment Reminder</h4>
+                                    <span class="activity-time">1 week ago</span>
+                                </div>
+                                <p>Payment deadline approaching in 12 days</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Additional Sections -->
+                <section class="finance-layout-premium">
+                    <div class="finance-row-premium">
+                        <div class="section-card-premium bill-details">
+                            <div class="section-header-premium">
+                                <h3>Bill Item Details</h3>
+                                <span class="section-caption">UKT Ganjil 2024/2025 Breakdown</span>
+                            </div>
+                            <div class="simple-table-premium">
+                                <div class="table-row-premium table-header">
+                                    <span>Item</span>
+                                    <span>Amount</span>
+                                </div>
+                                <div class="table-row-premium">
+                                    <span>Tuition Fee</span>
+                                    <span>Rp 6.500.000</span>
+                                </div>
+                                <div class="table-row-premium">
+                                    <span>Laboratorium</span>
+                                    <span>Rp 800.000</span>
+                                </div>
+                                <div class="table-row-premium">
+                                    <span>Administrasi</span>
+                                    <span>Rp 400.000</span>
+                                </div>
+                                <div class="table-row-premium total">
+                                    <span>Total</span>
+                                    <span>Rp 8.700.000</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-card-premium payment-status">
+                            <div class="section-header-premium">
+                                <h3>Payment Status</h3>
+                                <span class="section-caption">Current Progress</span>
+                            </div>
+                            <div class="status-steps-premium">
+                                <div class="status-step-premium completed">
+                                    <div class="step-icon">✓</div>
+                                    <div class="step-content">
+                                        <h5>Bill Generated</h5>
+                                        <p>Nov 15, 2024</p>
+                                    </div>
+                                </div>
+                                <div class="status-step-premium active">
+                                    <div class="step-icon">⏳</div>
+                                    <div class="step-content">
+                                        <h5>Awaiting Payment</h5>
+                                        <p>Remaining: Rp 3.500.000</p>
+                                    </div>
+                                </div>
+                                <div class="status-step-premium">
+                                    <div class="step-icon">📋</div>
+                                    <div class="step-content">
+                                        <h5>Financial Confirmation</h5>
+                                        <p>Automatic after payment</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="finance-row-premium">
+                        <div class="section-card-premium student-info">
+                            <div class="section-header-premium">
+                                <h3>Student Information</h3>
+                                <span class="section-caption">Academic Profile</span>
+                            </div>
+                            <div class="info-grid-premium">
+                                <div class="info-item-premium">
+                                    <span class="info-label">Name</span>
+                                    <span class="info-value">Ahmad Rizki</span>
+                                </div>
+                                <div class="info-item-premium">
+                                    <span class="info-label">NIM</span>
+                                    <span class="info-value">2021001234</span>
+                                </div>
+                                <div class="info-item-premium">
+                                    <span class="info-label">Faculty</span>
+                                    <span class="info-value">Computer Science</span>
+                                </div>
+                                <div class="info-item-premium">
+                                    <span class="info-label">GPA</span>
+                                    <span class="info-value">3.72</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-card-premium other-payments">
+                            <div class="section-header-premium">
+                                <h3>Other Payments</h3>
+                                <span class="section-caption">Graduation & Fees</span>
+                            </div>
+                            <div class="simple-table-premium">
+                                <div class="table-row-premium table-header">
+                                    <span>Type</span>
+                                    <span>Amount</span>
+                                </div>
+                                <div class="table-row-premium">
+                                    <span>Graduation Fee</span>
+                                    <span>Rp 1.200.000</span>
+                                </div>
+                                <div class="table-row-premium">
+                                    <span>Library Fine</span>
+                                    <span>Rp 50.000</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-card-premium payment-history">
+                            <div class="section-header-premium">
+                                <h3>Payment History</h3>
+                                <span class="section-caption">Last 3 Transactions</span>
+                            </div>
+                            <div class="history-list-premium">
+                                <div class="history-item-premium">
+                                    <div class="history-info">
+                                        <h5>UKT Even 2023/2024</h5>
+                                        <span class="history-status completed">Completed</span>
+                                    </div>
+                                    <span class="history-amount">Rp 8.500.000</span>
+                                </div>
+                                <div class="history-item-premium">
+                                    <div class="history-info">
+                                        <h5>UKT Odd Installment</h5>
+                                        <span class="history-status completed">Success</span>
+                                    </div>
+                                    <span class="history-amount">Rp 2.000.000</span>
+                                </div>
+                                <div class="history-item-premium">
+                                    <div class="history-info">
+                                        <h5>Late Payment Fine</h5>
+                                        <span class="history-status completed">Paid</span>
+                                    </div>
+                                    <span class="history-amount">Rp 150.000</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Payment Options Bottom Sheet -->
+    <div id="payment-sheet" class="bottom-sheet">
+        <div class="sheet-content-premium">
+            <div class="sheet-header-premium">
+                <div class="header-content">
+                    <div class="header-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <div class="header-text">
+                        <h2>Metode Pembayaran</h2>
+                        <p>Pilih opsi pembayaran yang sesuai untuk Anda</p>
+                    </div>
+                </div>
+                <button class="close-btn-premium" onclick="closePaymentSheet()">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M15 5L5 15M5 5l10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="payment-sections">
+                <!-- Online Payment Section -->
+                <div class="payment-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M3 5h14M8 5V3a1 1 0 011-1h2a1 1 0 011 1v2m3 0v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5h12z" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <h3>Pembayaran Online</h3>
+                    </div>
+                    
+                    <div class="payment-options-premium">
+                        <div class="payment-card-premium" onclick="selectPayment('full')">
+                            <div class="card-header-premium">
+                                <div class="card-icon-premium full-payment">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                                <div class="card-info">
+                                    <h4>Bayar Penuh</h4>
+                                    <p>Lunas langsung dengan diskon</p>
+                                </div>
+                            </div>
+                            <div class="card-amount-premium">
+                                <div class="amount-main">
+                                    <span class="currency">Rp</span>
+                                    <span class="value">3.500.000</span>
+                                </div>
+                                <span class="label">Sisa tagihan</span>
+                            </div>
+                            <div class="card-action">
+                                <button class="select-btn-premium">Pilih Metode</button>
+                            </div>
+                        </div>
+                        
+                        <div class="payment-card-premium" onclick="selectPayment('installment')">
+                            <div class="card-header-premium">
+                                <div class="card-icon-premium installment">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                                <div class="card-info">
+                                    <h4>Cicilan 3x</h4>
+                                    <p>Pembayaran bertahap mudah</p>
+                                </div>
+                            </div>
+                            <div class="card-amount-premium">
+                                <div class="amount-main">
+                                    <span class="currency">Rp</span>
+                                    <span class="value">1.167.000</span>
+                                    <span class="period">/bulan</span>
+                                </div>
+                                <span class="savings-badge">Hemat Rp 200.000</span>
+                            </div>
+                            <div class="card-action">
+                                <button class="select-btn-premium">Pilih Metode</button>
+                            </div>
+                        </div>
+                        
+                        <div class="payment-card-premium" onclick="selectPayment('dispensation')">
+                            <div class="card-header-premium">
+                                <div class="card-icon-premium dispensation">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                                <div class="card-info">
+                                    <h4>Dispensasi IPK ≥3.5</h4>
+                                    <p>Program prestasi akademik</p>
+                                </div>
+                            </div>
+                            <div class="card-amount-premium">
+                                <div class="amount-main">
+                                    <span class="currency">Rp</span>
+                                    <span class="value">2.800.000</span>
+                                </div>
+                                <span class="savings-badge">Hemat Rp 700.000</span>
+                            </div>
+                            <div class="card-action">
+                                <button class="select-btn-premium">Pilih Metode</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Physical Payment Section -->
+                <div class="payment-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM8 7a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 11-4 0 2 2 0 014 0zm-8 6a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 11-4 0 2 2 0 014 0z" fill="currentColor"/>
+                            </svg>
+                        </div>
+                        <h3>Pembayaran Fisik</h3>
+                    </div>
+                    
+                    <div class="physical-payment-card">
+                        <div class="location-header">
+                            <div class="location-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <div class="location-info">
+                                <h4>Universitas Muhammadiyah Malang</h4>
+                                <p>Kampus Utama</p>
+                            </div>
+                        </div>
+                        
+                        <div class="location-details">
+                            <div class="address-item">
+                                <div class="address-icon">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                        <path d="M8 1a6 6 0 00-6 6c0 1.46.5 2.8 1.34 3.86L8 15l4.66-4.14A5.97 5.97 0 0014 7a6 6 0 00-6-6zm0 8a2 2 0 110-4 2 2 0 010 4z" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                                <div class="address-text">
+                                    <p>Jl. Raya Tlogomas No.246, Tlogomas</p>
+                                    <span>Kec. Lowokwaru, Kota Malang, Jawa Timur 65144</span>
+                                </div>
+                            </div>
+                            
+                            <div class="payment-hours">
+                                <div class="hours-icon">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                        <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 12a5 5 0 110-10 5 5 0 010 10zm.5-8H7v4l3.5 2.1.5-.8L8 8.5V5z" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                                <div class="hours-text">
+                                    <p>Senin - Jumat: 08:00 - 16:00</p>
+                                    <span>Sabtu: 08:00 - 12:00</span>
+                                </div>
+                            </div>
+                            
+                            <div class="contact-info">
+                                <div class="contact-icon">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                        <path d="M4 2h8a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V4a2 2 0 012-2zm0 2v8h8V4H4zm2 1h4v2H6V7zm0 3h4v2H6v-2z" fill="currentColor"/>
+                                    </svg>
+                                </div>
+                                <div class="contact-text">
+                                    <p>(0341) 464318 ext. 123</p>
+                                    <span>finance@umm.ac.id</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="location-action">
+                            <button class="directions-btn" onclick="openMaps()">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                    <path d="M8 1l4 4-4 4M1 5h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                                Petunjuk Arah
+                            </button>
+                            <button class="call-btn" onclick="callOffice()">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                    <path d="M3 5a2 2 0 012-2h3.586l1.707 1.707A1 1 0 0010.586 5H11a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm3 1v6h6V6H6z" fill="currentColor"/>
+                                </svg>
+                                Hubungi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dispensation Form -->
+    <div id="dispensation-form" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ajukan Dispensasi</h2>
+                <button class="close-btn" onclick="closeDispensationForm()">✕</button>
+            </div>
+            
+            <form class="dispensation-form">
+                <div class="form-group">
+                    <label>Alasan Dispensasi</label>
+                    <select>
+                        <option>Pilih alasan</option>
+                        <option>Terkena bencana alam</option>
+                        <option>Orang tua kehilangan pekerjaan</option>
+                        <option>Sakit berat</option>
+                        <option>Beasiswa terhenti</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Upload Dokumen</label>
+                    <div class="upload-area">
+                        <div class="upload-icon">📷</div>
+                        <p>KTM atau SKTM</p>
+                        <button type="button" class="upload-btn">Ambil Foto</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Catatan Singkat</label>
+                    <textarea placeholder="Jelaskan kondisi kamu..." rows="4"></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">Ajukan Sekarang</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Methods -->
+    <div id="payment-methods" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Metode Pembayaran</h2>
+                <button class="close-btn" onclick="closePaymentMethods()">✕</button>
+            </div>
+            
+            <div class="countdown-timer">
+                <p>Pembayaran akan kadaluarsa dalam</p>
+                <div class="timer">14:44</div>
+            </div>
+            
+            <div class="payment-methods-grid">
+                <button class="method-card" onclick="selectPaymentMethod('qris')" style="transform: scale(1); opacity: 1;">
+                    <div class="method-icon">⚡</div>
+                    <span>QRIS</span>
+                </button>
+                <button class="method-card" onclick="selectPaymentMethod('va')">
+                    <div class="method-icon">💳</div>
+                    <span>Virtual Account</span>
+                </button>
+                <button class="method-card" onclick="selectPaymentMethod('gopay')">
+                    <div class="method-icon">📱</div>
+                    <span>GoPay</span>
+                </button>
+                <button class="method-card" onclick="selectPaymentMethod('ovo')">
+                    <div class="method-icon">🔮</div>
+                    <span>OVO</span>
+                </button>
+                <button class="method-card" onclick="selectPaymentMethod('shopeepay')">
+                    <div class="method-icon">🛍️</div>
+                    <span>ShopeePay</span>
+                </button>
+                <button class="method-card" onclick="selectPaymentMethod('dana')">
+                    <div class="method-icon">💰</div>
+                    <span>DANA</span>
+                </button>
+            </div>
+
+            <div class="payment-selection-actions">
+                <label class="payment-switch">
+                    <span class="switch-text">
+                        Simpan pilihan metode ini
+                        <small>Gunakan metode ini untuk pembayaran berikutnya</small>
+                    </span>
+                    <span class="switch-control">
+                        <input type="checkbox" id="save-method">
+                        <span class="switch-slider"></span>
+                    </span>
+                </label>
+
+                <label class="payment-switch">
+                    <span class="switch-text">
+                        Konfirmasi otomatis
+                        <small>Lewati konfirmasi untuk pembayaran cepat</small>
+                    </span>
+                    <span class="switch-control">
+                        <input type="checkbox" id="auto-confirm">
+                        <span class="switch-slider"></span>
+                    </span>
+                </label>
+
+                <div class="payment-actions">
+                    <button class="payment-secondary" onclick="closePaymentMethods()">Batal</button>
+                    <button class="payment-primary" onclick="proceedWithPayment()" id="proceed-btn" disabled>Lanjutkan Pembayaran</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Method Detail Modal -->
+    <div id="payment-detail-modal" class="modal">
+        <div class="modal-content payment-detail-modal">
+            <div class="modal-header">
+                <h2 id="payment-detail-title">Konfirmasi Pembayaran</h2>
+                <button class="close-btn" onclick="closePaymentDetail()">✕</button>
+            </div>
+
+            <div class="payment-detail-body">
+                <div class="payment-detail-summary">
+                    <div class="detail-method-chip" id="payment-detail-method-chip">
+                        <span class="detail-method-icon" id="payment-detail-icon">💳</span>
+                        <span class="detail-method-name" id="payment-detail-name">Metode</span>
+                    </div>
+                    <div class="detail-amount-block">
+                        <span class="detail-label">Total yang dibayar</span>
+                        <span class="detail-amount">Rp 3.500.000</span>
+                        <span class="detail-subtext">Tagihan UKT Ganjil 2024/2025</span>
+                    </div>
+                </div>
+
+                <!-- QRIS visual for QR payments -->
+                <div class="qris-section" id="qris-section">
+                    <h3 class="qris-title">Scan QRIS</h3>
+                    <div class="qris-qr-wrapper">
+                        <div class="qris-qr-box">
+                            <div class="qris-inner">
+                                <div class="qris-logo">QR</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="qris-code">ID Transaksi: BOLOS-2025-001</div>
+                    <p class="qris-note">Buka aplikasi bank atau e-wallet kamu, pilih QRIS lalu arahkan kamera ke kode di atas untuk menyelesaikan pembayaran.</p>
+                </div>
+
+                <div class="payment-detail-switches">
+                    <label class="detail-switch">
+                        <span class="switch-text">
+                            Simpan sebagai metode favorit
+                            <small>Gunakan metode ini secara otomatis untuk pembayaran berikutnya</small>
+                        </span>
+                        <span class="switch-control">
+                            <input type="checkbox" id="switch-favorite">
+                            <span class="switch-slider"></span>
+                        </span>
+                    </label>
+
+                    <label class="detail-switch">
+                        <span class="switch-text">
+                            Kirim e-receipt ke email
+                            <small>Bukti pembayaran akan dikirim ke email akademik kamu</small>
+                        </span>
+                        <span class="switch-control">
+                            <input type="checkbox" id="switch-receipt" checked>
+                            <span class="switch-slider"></span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="payment-detail-actions">
+                    <button class="detail-secondary" onclick="closePaymentDetail()">Batal</button>
+                    <button class="detail-primary" onclick="confirmPaymentDetail()">Lanjutkan Pembayaran</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Tracker -->
+    <div id="status-tracker" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Status Pengajuan</h2>
+                <button class="close-btn" onclick="closeStatusTracker()">✕</button>
+            </div>
+            
+            <div class="status-timeline">
+                <div class="timeline-item completed">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>Pengajuan Dikirim</h4>
+                        <p>15 Nov 2024, 10:30</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item completed">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>Dokumen Diverifikasi</h4>
+                        <p>15 Nov 2024, 14:20</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item current">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>Proses Review Fakultas</h4>
+                        <p>Estimasi: 2-3 hari lagi</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item pending">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h4>Keputusan Akhir</h4>
+                        <p>Menunggu proses review</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BUDI AI Chatbot -->
+    <div id="budi-chatbot" class="chatbot-container">
+        <div class="chatbot-bubble" onclick="toggleChatbot()">
+            <div class="bubble-icon">🤖</div>
+            <div class="pulse-ring"></div>
+        </div>
+        
+        <div id="chatbot-window" class="chatbot-window">
+            <div class="chatbot-header">
+                <div class="bot-info">
+                    <div class="bot-avatar">🤖</div>
+                    <div>
+                        <h3>BUDI</h3>
+                        <span class="bot-status">Online</span>
+                    </div>
+                </div>
+                <button class="minimize-btn" onclick="toggleChatbot()">−</button>
+            </div>
+            
+            <div class="chatbot-messages">
+                <div class="message bot">
+                    <p>Halo! Saya BUDI, asisten digital kamu. Ada yang bisa saya bantu?</p>
+                </div>
+                
+                <!-- Chatbot Features -->
+                <div class="chatbot-features">
+                    <button class="feature-btn" onclick="handleFeature('payment')">
+                        <span class="feature-icon">💳</span>
+                        <div class="feature-title">Payment Helper</div>
+                        <div class="feature-desc">Check bills & payment options</div>
+                    </button>
+                    <button class="feature-btn" onclick="handleFeature('status')">
+                        <span class="feature-icon">📊</span>
+                        <div class="feature-title">Status Tracker</div>
+                        <div class="feature-desc">Track application progress</div>
+                    </button>
+                    <button class="feature-btn" onclick="handleFeature('info')">
+                        <span class="feature-icon">📚</span>
+                        <div class="feature-title">Academic Info</div>
+                        <div class="feature-desc">View academic records</div>
+                    </button>
+                    <button class="feature-btn" onclick="handleFeature('help')">
+                        <span class="feature-icon">❓</span>
+                        <div class="feature-title">Help Center</div>
+                        <div class="feature-desc">FAQs and support</div>
+                    </button>
+                </div>
+                
+                <!-- Quick Suggestions -->
+                <div class="chatbot-suggestions">
+                    <div class="suggestions-title">Popular Topics</div>
+                    <div class="suggestion-chips">
+                        <button class="suggestion-chip" onclick="handleSuggestion('bill')">Check my bills</button>
+                        <button class="suggestion-chip" onclick="handleSuggestion('deadline')">Payment deadline</button>
+                        <button class="suggestion-chip" onclick="handleSuggestion('dispensation')">Dispensation eligibility</button>
+                        <button class="suggestion-chip" onclick="handleSuggestion('installment')">Installment options</button>
+                    </div>
+                </div>
+                
+                <!-- Quick Replies -->
+                <div class="quick-replies">
+                    <button class="quick-reply" onclick="sendQuickReply('Cek tagihan saya')">Cek tagihan saya</button>
+                    <button class="quick-reply" onclick="sendQuickReply('Dispensasi eligible')">Dispensasi eligible</button>
+                    <button class="quick-reply" onclick="sendQuickReply('Extend deadline')">Extend deadline</button>
+                </div>
+            </div>
+            
+            <div class="chatbot-input">
+                <div class="input-wrapper">
+                    <input type="text" id="chatbot-input" placeholder="Ketik pesan..." onkeypress="handleChatInput(event)" />
+                    <button class="voice-btn" onclick="toggleVoiceRecording()" title="Voice Input">🎤</button>
+                    <button class="send-btn" onclick="sendMessage()" title="Send Message">📤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Due Date Modal -->
+    <div id="due-date-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detail Tenggat Waktu</h2>
+                <button class="close-btn" onclick="closeDueDateModal()">✕</button>
+            </div>
+            
+            <div class="due-date-content">
+                <div class="due-date-highlight">
+                    <div class="due-icon-large">⏰</div>
+                    <div class="due-text">
+                        <h3>12 hari lagi</h3>
+                        <p>Batas pembayaran UKT Ganjil 2024/2025</p>
+                    </div>
+                </div>
+                
+                <div class="due-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Tanggal Jatuh Tempo</span>
+                        <span class="detail-value">25 Desember 2024</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Sisa Waktu</span>
+                        <span class="detail-value">12 hari, 8 jam, 24 menit</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Status</span>
+                        <span class="detail-value badge badge-warning">Belum lunas</span>
+                    </div>
+                </div>
+                
+                <div class="due-actions">
+                    <button class="action-btn primary" onclick="showPaymentOptions()">
+                        Bayar Sekarang
+                    </button>
+                    <button class="action-btn secondary" onclick="showDispensationForm()">
+                        Ajukan Dispensasi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Face ID Scanner Overlay -->
+    <div id="faceid-overlay" class="overlay">
+        <div class="faceid-scanner-premium">
+            <div class="scanner-header-premium">
+                <div class="header-left">
+                    <div class="scanner-title">
+                        <h2>Face ID</h2>
+                        <p>Position your face in the frame</p>
+                    </div>
+                </div>
+                <button class="scanner-close-btn-premium" onclick="stopFaceID()">
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            
+            <div class="camera-container-premium">
+                <video id="camera-video" autoplay playsinline></video>
+                <canvas id="camera-canvas" style="display: none;"></canvas>
+                
+                <div class="scanner-overlay-premium">
+                    <!-- Face detection frame -->
+                    <div class="face-frame">
+                        <div class="frame-corner top-left"></div>
+                        <div class="frame-corner top-right"></div>
+                        <div class="frame-corner bottom-left"></div>
+                        <div class="frame-corner bottom-right"></div>
+                        
+                        <!-- Animated scan lines -->
+                        <div class="scan-line-horizontal"></div>
+                        <div class="scan-line-vertical"></div>
+                        
+                        <!-- Face detection circle -->
+                        <div class="face-detection-circle">
+                            <div class="inner-circle"></div>
+                            <div class="pulse-ring"></div>
+                            <div class="pulse-ring-2"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status indicators -->
+                    <div class="status-panel">
+                        <div class="status-icon">
+                            <div class="icon-scanning"></div>
+                        </div>
+                        <div class="status-text-premium">
+                            <h3 id="status-title">Scanning...</h3>
+                            <p id="status-description">Keep your face centered</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Premium controls -->
+                <div class="controls-panel">
+                    <button class="control-btn secondary" onclick="switchCamera()">
+                        <span class="btn-icon">🔄</span>
+                        <span>Switch</span>
+                    </button>
+                    <button class="control-btn primary" onclick="captureFace()">
+                        <span class="btn-icon">📸</span>
+                        <span>Capture</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Progress indicator -->
+            <div class="progress-section">
+                <div class="progress-bar-premium">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="progress-steps">
+                    <div class="step active" data-step="1">
+                        <div class="step-dot"></div>
+                        <span>Scan</span>
+                    </div>
+                    <div class="step" data-step="2">
+                        <div class="step-dot"></div>
+                        <span>Analyze</span>
+                    </div>
+                    <div class="step" data-step="3">
+                        <div class="step-dot"></div>
+                        <span>Verify</span>
+                    </div>
+                    <div class="step" data-step="4">
+                        <div class="step-dot"></div>
+                        <span>Complete</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
